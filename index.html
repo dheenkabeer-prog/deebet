@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeeBet</title>
+<style>
+body {
+  background:#071326;
+  color:white;
+  font-family:Arial,sans-serif;
+  margin:0;
+  padding:15px;
+}
+header {
+  background:#0d2140;
+  padding:20px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+}
+h1 {color:#36a3ff}
+.card {
+  background:#102b50;
+  padding:15px;
+  margin:15px 0;
+  border-radius:12px;
+}
+button {
+  background:#1459a8;
+  color:white;
+  border:1px solid #36a3ff;
+  padding:12px;
+  border-radius:8px;
+  margin:4px;
+  cursor:pointer;
+}
+button:hover {background:#2185db}
+input {
+  padding:12px;
+  width:85%;
+  border-radius:8px;
+}
+#slip {
+  background:#102b50;
+  padding:15px;
+  border-radius:12px;
+}
+small {color:#a9bad2}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>DeeBet</h1>
+  <div>
+    <small>DEMO WALLET</small>
+    <h3 id="balance">₦10,000</h3>
+  </div>
+</header>
+
+<h2>Football Matches ⚽</h2>
+<p><small>Demo odds only — babu kuɗin gaske.</small></p>
+
+<div id="matches"></div>
+
+<div id="slip">
+<h2>Bet Slip</h2>
+<div id="selection">Zaɓi wasa domin betting.</div>
+<p>Stake (Virtual Naira)</p>
+<input id="stake" type="number" value="500" min="1">
+<p>Potential Return: <b id="returns">₦0</b></p>
+<button onclick="placeBet()">PLACE DEMO BET</button>
+</div>
+
+<script>
+const games = [
+["Arsenal","Chelsea",1.85,3.60,4.10],
+["Barcelona","Sevilla",1.55,4.20,5.40],
+["Inter Milan","AC Milan",2.05,3.25,3.50],
+["Kano Pillars","Enyimba",2.25,2.90,3.10]
+];
+
+let balance = 10000;
+let picks = [];
+
+function money(n) {
+ return "₦" + n.toLocaleString("en-NG");
+}
+
+function showGames() {
+ document.getElementById("matches").innerHTML =
+ games.map((g,i)=>`
+ <div class="card">
+ <h3>${g[0]} vs ${g[1]}</h3>
+ <button onclick="choose(${i},0)">
+  1<br>${g[2]}
+ </button>
+ <button onclick="choose(${i},1)">
+  X<br>${g[3]}
+ </button>
+ <button onclick="choose(${i},2)">
+  2<br>${g[4]}
+ </button>
+ </div>
+ `).join("");
+}
+
+function choose(i,j) {
+ let g=games[i];
+ let odds=g[j+2];
+ let name=j===0?g[0]:j===1?"Draw":g[1];
+
+ picks=[{name,odds,match:g[0]+" vs "+g[1]}];
+ updateSlip();
+}
+
+function updateSlip() {
+ let p=document.getElementById("selection");
+ p.innerHTML=picks.map(x=>
+ `<p>${x.match}<br>${x.name} @ ${x.odds}</p>`
+ ).join("");
+
+ let stake=Number(document.getElementById("stake").value)||0;
+ let total=picks.reduce((a,b)=>a*b.odds,1);
+ document.getElementById("returns").textContent=
+ money(stake*total);
+}
+
+function placeBet() {
+ let stake=Number(document.getElementById("stake").value);
+
+ if(!picks.length) {
+  alert("Da farko ka zabi wasa!");
+  return;
+ }
+ if(stake<=0 || stake>balance) {
+  alert("Stake bai dace da balance ba!");
+  return;
+ }
+
+ balance-=stake;
+ document.getElementById("balance").textContent=money(balance);
+
+ alert("An karbi DEMO BET! Ba kudi na gaske ba ne.");
+
+ picks=[];
+ document.getElementById("selection").textContent=
+ "Zaɓi wasa domin betting.";
+ document.getElementById("returns").textContent="₦0";
+}
+
+document.getElementById("stake").addEventListener("input",updateSlip);
+showGames();
+</script>
+
+</body>
+</html>
